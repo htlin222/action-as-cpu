@@ -1,21 +1,15 @@
 """Draw diagrams in frame time so every shot can be reproduced."""
 from functools import lru_cache
 from math import cos, pi
-from subprocess import check_output
 
 from PIL import Image, ImageDraw, ImageFont
 
 WIDTH, HEIGHT, FPS = 1280, 720, 24
 INK, MUTED, PAPER, PANEL = "#19201f", "#4b5754", "#f4f3eb", "#202b28"
 GRID, WHITE, ACCENT, DARK_ACCENT = "#41504c", "#f1f2e9", "#c7f177", "#496c20"
-FONT_PATH, FONT_INDEX = check_output(
-    ["fc-match", "-f", "%{file}|%{index}", "Noto Sans CJK TC"], text=True
-).rsplit("|", 1)
-
-
 @lru_cache(maxsize=128)
 def font(size):
-    return ImageFont.truetype(FONT_PATH, size, index=int(FONT_INDEX))
+    return ImageFont.truetype("NotoSansCJKtc-Regular.otf", size)
 
 
 def label(draw, xy, value, size, color, anchor="lt", limit=1250):

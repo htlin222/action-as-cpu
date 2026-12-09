@@ -10,16 +10,18 @@ from tempfile import TemporaryDirectory
 import wave
 
 import edge_tts
+from imageio_ffmpeg import get_ffmpeg_exe
 
 from course import lessons
 from graphics import FPS, HEIGHT, WIDTH, frame
 
 VOICE = "zh-TW-HsiaoChenNeural"
 RATE = 24000
+FFMPEG = get_ffmpeg_exe()
 
 
 def ffmpeg(*args, **kwargs):
-    return subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", *args],
+    return subprocess.run([FFMPEG, "-hide_banner", "-loglevel", "error", "-y", *args],
                           check=True, **kwargs).stdout
 
 
@@ -102,7 +104,7 @@ def write_subtitles(path, timing):
 
 def render_video(lesson, timing, count, narration, target):
     command = [
-        "ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-f", "rawvideo",
+        FFMPEG, "-hide_banner", "-loglevel", "error", "-y", "-f", "rawvideo",
         "-pixel_format", "rgb24", "-video_size", f"{WIDTH}x{HEIGHT}", "-framerate", str(FPS // 2),
         "-i", "pipe:0", "-i", str(narration), "-vf", f"fps={FPS}", "-c:v", "libx264", "-threads", "3",
         "-profile:v", "high", "-preset", "veryfast", "-crf", "19", "-pix_fmt", "yuv420p",

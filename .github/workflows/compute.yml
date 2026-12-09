@@ -21,6 +21,7 @@ on:
       - "requests/**"
 
 permissions:
+  actions: read
   contents: write
 
 concurrency:
