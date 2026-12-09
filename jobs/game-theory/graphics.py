@@ -46,6 +46,7 @@ def box(draw, xy, fill=GRID, outline=None):
 def flow(draw, items, t):
     gap = 35
     w = (695 - gap * (len(items) - 1)) // len(items)
+    pulse = t % 3.2
     for i, item in enumerate(items):
         x = 490 + i * (w + gap)
         y = 278 + 33 * (1 - ease(t, .16 * i))
@@ -56,6 +57,10 @@ def flow(draw, items, t):
             tip = x - 7
             draw.line((x - 28, 340, tip, 340), fill=ACCENT, width=2)
             draw.line((tip - 6, 334, tip, 340, tip - 6, 346), fill=ACCENT, width=2)
+            travel = pulse - .22 * (i - 1)
+            if 0.12 < travel < .6:
+                cursor = x - 28 + 20 * (travel - .12) / .48
+                draw.ellipse((cursor - 3, 337, cursor + 3, 343), fill=WHITE)
 
 
 def trace(draw, items, t):
@@ -152,7 +157,10 @@ def board(draw, items, t):
             draw.line((619, y, 1053, y), fill=GRID)
         p = ease(t, .4)
         gx, bx, by = 836 + 125 * p, 836 - 157 * p, 480 - 166 * p
-        draw.arc((gx - 42, 318, gx + 42, 394), 180, 360, fill=ACCENT, width=5)
+        draw.ellipse((gx - 10, 300, gx + 10, 320), fill=ACCENT)
+        draw.line((gx, 320, gx, 361), fill=ACCENT, width=6)
+        draw.line((gx - 38, 332, gx, 343, gx + 38, 330), fill=ACCENT, width=5)
+        draw.line((gx - 20, 388, gx, 360, gx + 20, 388), fill=ACCENT, width=5)
         draw.ellipse((bx - 13, by - 13, bx + 13, by + 13), fill=WHITE, outline=INK, width=3)
         return
     if kind == "backgammon":
@@ -187,7 +195,7 @@ def board(draw, items, t):
     moves = [(0, 0), (1, 1), (0, 1), (0, 2)] if tic else [
         (2, 2), (3, 6), (6, 3), (5, 6), (2, 3), (1, 3), (3, 3), (4, 4), (6, 4), (6, 5)]
     for i, (row, col) in enumerate(moves):
-        if t < i * .27:
+        if t < i * .43:
             break
         shift = step / 2 if tic else 0
         x, y = x0 + col * step + shift, y0 + row * step + shift
