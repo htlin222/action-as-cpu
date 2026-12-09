@@ -1,5 +1,6 @@
 """Validate every encoded lesson and package chapter downloads."""
 import json
+import os
 from pathlib import Path
 import re
 import shutil
@@ -28,7 +29,9 @@ def probe(path):
 def package(source, destination):
     destination.mkdir(parents=True, exist_ok=True)
     catalog = ["# 賽局理論影片目錄", "", "繁體字幕・臺灣國語旁白・16:9", ""]
-    release = f"https://github.com/{__import__('os').environ['GITHUB_REPOSITORY']}/releases/download/{__import__('os').environ['TAG']}"
+    release = (
+        f"https://github.com/{os.environ['GITHUB_REPOSITORY']}/releases/download/{os.environ['TAG']}"
+    )
     total = 0.0
     items = lessons()
     for chapter in dict.fromkeys(item.code[:2] for item in items):
@@ -53,7 +56,8 @@ def package(source, destination):
             if zip_file.testzip() is not None:
                 raise ValueError(f"Damaged archive: {archive}")
         catalog.append("")
-    catalog.insert(3, f"共 {len(items)} 部影片，合計 {int(total // 60)} 分 {round(total) % 60} 秒。")
+    minutes, seconds = divmod(round(total), 60)
+    catalog[3:3] = ["", f"共 {len(items)} 部影片，合計 {minutes} 分 {seconds} 秒。"]
     catalog.extend([
         "## 參考資料", "",
         "- [Brian Clegg《Game Theory》與書籍介紹](https://www.iconbooks.com/ib-title/game-theory-2/)",
@@ -65,6 +69,12 @@ def package(source, destination):
         "各節為依目錄編排的原創解說，例題中的數值為教學假設，除非另有註明。",
     ])
     (destination / "catalog.md").write_text("\n".join(catalog) + "\n", encoding="utf-8")
+    if Path("pilot.txt").exists():
+        for item in items:
+            subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-ss", "3",
+                            "-i", str(source / f"lesson-{item.code}.mp4"), "-frames:v", "1",
+                            "-update", "1", str(destination / f"preview-{item.code}.jpg")],
+                           check=True)
     print(f"Verified {len(items)} videos, {total:.1f}s total", flush=True)
 
 
