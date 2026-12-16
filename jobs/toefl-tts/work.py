@@ -11,7 +11,7 @@ async def one(c,sem):
         for k in range(8):
             v=c['voice'] if k<4 else FALL[c['voice'][:5]]
             try:
-                await edge_tts.Communicate(c['text'],v,rate='-4%').save(p)
+                await edge_tts.Communicate(c['text'],v,rate=c.get('rate','-4%')).save(p)
                 if os.path.getsize(p)>3000: return True
             except Exception as e: print(c['file'],v,type(e).__name__,str(e)[:90])
             await asyncio.sleep(2*(k+1))
